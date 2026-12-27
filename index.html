@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Osmanlı: Çağların Hâkimi</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--gold:#d8b46a;--gold2:#f0d69b;--panel:rgba(17,22,25,.92);--line:rgba(216,180,106,.42);--muted:#b7b2a5}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18221b;color:#f4ead5;font-family:Inter,Arial,sans-serif}#game{position:fixed;inset:0}canvas{display:block}
+#top{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;box-shadow:0 8px 28px #0008;backdrop-filter:blur(8px);white-space:nowrap}
+.res{font-size:13px;font-weight:700;padding:3px 8px;border-right:1px solid #ffffff22}.res b{color:var(--gold2);margin-left:5px}.brand{font:700 15px Cinzel,serif;color:var(--gold2);letter-spacing:1px;margin-right:8px}
+#left{position:absolute;left:14px;top:14px;width:210px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:13px;backdrop-filter:blur(8px)}
+h2{font:700 16px Cinzel,serif;color:var(--gold2);margin:0 0 9px}.small{font-size:11px;color:var(--muted);line-height:1.55}.stat{display:flex;justify-content:space-between;font-size:12px;margin:7px 0;color:#ddd}.bar{height:5px;background:#ffffff20;border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:#c9a35a;width:100%}
+#right{position:absolute;right:14px;top:14px;width:230px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:13px;backdrop-filter:blur(8px)}
+button{border:1px solid #b18b4d;background:linear-gradient(#59482e,#30291e);color:#f5e5c4;border-radius:5px;padding:9px 10px;font-weight:700;font-size:11px;cursor:pointer;text-align:left;transition:.15s}button:hover{background:linear-gradient(#80653b,#44351f);border-color:#f0d69b}button:disabled{opacity:.35;cursor:not-allowed}.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.actions button span{display:block;font-size:9px;color:#c5b99f;font-weight:400;margin-top:3px}
+#bottom{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:7px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:calc(100vw - 24px);box-shadow:0 8px 25px #0008}
+#bottom button{min-width:94px;text-align:center}#bottom .active{border-color:#f6d58d;background:#70572e}
+#selection{position:absolute;left:14px;bottom:14px;width:220px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px;display:none}
+#toast{position:absolute;top:76px;left:50%;transform:translateX(-50%);background:#151a18eF;border:1px solid var(--line);padding:9px 16px;border-radius:6px;font-size:12px;opacity:0;transition:.2s;pointer-events:none}
+#help{position:absolute;right:14px;bottom:14px;color:#eee;background:#111b;padding:8px 10px;border-radius:5px;font-size:10px;line-height:1.6;text-align:right}
+#minimap{position:absolute;right:14px;bottom:102px;width:150px;height:110px;border:1px solid var(--line);border-radius:6px;background:#17231cdd;overflow:hidden}
+#minimap canvas{width:100%;height:100%}
+#start{position:absolute;inset:0;background:linear-gradient(120deg,#101914ee,#18251ee8),radial-gradient(ellipse at 50% 40%,#78603a66,transparent 55%);display:flex;align-items:center;justify-content:center;z-index:5}
+#start .card{width:min(540px,92vw);padding:34px;background:linear-gradient(145deg,#242b25f5,#111916f5);border:1px solid #b18b4d;border-radius:12px;box-shadow:0 25px 90px #000b;text-align:center}
+#start h1{font:800 clamp(25px,5vw,42px) Cinzel,serif;color:#f0d69b;margin:0 0 8px;text-shadow:0 3px 20px #000}
+#start p{color:#c9c2b2;font-size:13px;line-height:1.7;margin:12px auto 22px;max-width:430px}
+#start button{font:700 14px Cinzel,serif;text-align:center;padding:13px 28px;background:linear-gradient(#8b6a36,#4d391e);color:#fff0ca}
+#start .sub{font-size:10px;color:#9e9a8d;margin-top:14px}
+@media(max-width:800px){#left{width:160px;top:8px;left:8px;padding:8px}#right{width:170px;right:8px;top:8px;padding:8px}#top{top:auto;bottom:70px;gap:2px;padding:5px 7px}.brand{display:none}.res{font-size:10px;padding:2px 4px}#bottom{bottom:8px;gap:4px;padding:5px}#bottom button{min-width:70px;padding:8px 5px;font-size:9px}#minimap,#help{display:none}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="top"><div class="brand">OSMANLI · ÇAĞLARIN HÂKİMİ</div><div class="res">🌾 <b id="food">500</b></div><div class="res">🪵 <b id="wood">350</b></div><div class="res">🪨 <b id="stone">250</b></div><div class="res">🪙 <b id="gold">200</b></div><div class="res">👥 <b id="pop">5/30</b></div></div>
+<div id="left"><h2>Osmanlı Beyliği</h2><div class="small">Anadolu · 1299</div><div class="stat"><span>Çağ</span><b id="age">I · Kuruluş</b></div><div class="stat"><span>Halkın morali</span><b>Yüksek</b></div><div class="stat"><span>Görev</span><b id="mission">Üssünü kur</b></div><div class="bar"><i id="progress"></i></div><p class="small" id="objective">Köylülerinle kaynak topla, yerleşimini büyüt ve düşman karargâhını ele geçir.</p></div>
+<div id="right"><h2>İnşa & Eğitim</h2><div class="small">Seçili köylü veya merkez ile işlem yap.</div><div class="actions">
+<button data-build="house">Ev · 80🪵<span>Nüfus +5</span></button>
+<button data-build="farm">Çiftlik · 60🪵<span>Yiyecek üretir</span></button>
+<button data-build="lumber">Oduncu kampı · 70🪵<span>Odun üretir</span></button>
+<button data-build="mine">Maden ocağı · 70🪵<span>Taş ve altın</span></button>
+<button data-build="barracks">Kışla · 150🪵 50🪙<span>Piyade üretimi</span></button>
+<button data-build="archery">Okçu ocağı · 120🪵 80🪙<span>Okçu üretimi</span></button>
+<button data-build="stable">Ahır · 180🪵 100🪙<span>Süvari üretimi</span></button>
+<button data-build="tower">Gözetleme · 100🪵 80🪨<span>Üs savunması</span></button>
+</div><div class="actions"><button id="villager">Köylü eğit · 50🌾</button><button id="ageup">Çağ atla · 300🌾 200🪙</button><button id="train">Asker üret</button><button id="attack">Düşmana saldır</button></div></div>
+<div id="selection"><h2 id="selname">Seçim</h2><div class="small" id="seldesc">Bir birim seçin.</div><div class="stat"><span>Can</span><b id="selhp">—</b></div></div>
+<div id="bottom"><button id="selectvill" class="active">Köylüler</button><button id="selectarmy">Ordum</button><button id="selectall">Tümünü seç</button><button id="cancel">İptal</button></div>
+<div id="minimap"><canvas id="mapcanvas" width="150" height="110"></canvas></div><div id="help">Sol tık: Seç · Sağ tık: Hareket/iş<br>WASD / Kenara yaklaş: Kamera · Tekerlek: Zoom<br>Boş alanda bina seçiliyse inşa et</div><div id="toast"></div>
+<div id="start"><div class="card"><h1>OSMANLI<br>ÇAĞLARIN HÂKİMİ</h1><p>1299 yılında Anadolu'da küçük bir uç beyliği olarak yola çık. Köyünü kur, kaynaklarını yönet, ordunu yetiştir ve düşman kuvvetlerine karşı beyliğini koru. Tarih senin kararlarınla şekillensin.</p><button id="begin">SEFERE BAŞLA</button><div class="sub">3D GERÇEK ZAMANLI STRATEJİ · TEK OYUNCULU</div></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $=id=>document.getElementById(id), scene=new THREE.Scene();scene.background=new THREE.Color(0x9ab0a0);scene.fog=new THREE.Fog(0x9ab0a0,45,115);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,220);camera.position.set(0,29,34);camera.lookAt(0,0,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdce9dc,0x596044,2.1));const sun=new THREE.DirectionalLight(0xffe3b2,3);sun.position.set(-25,40,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const grass=mat(0x667d4c),earth=mat(0x8c7957),stoneMat=mat(0x898777),woodMat=mat(0x60432a),roofMat=mat(0x914d32),cloth=mat(0x9a2424),blue=mat(0x315e80),gold=mat(0xc9a14e),skin=mat(0xc99c73),dark=mat(0x343632);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150,1,1),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(140,70,0x536844,0x61764d);grid.position.y=.015;grid.material.opacity=.16;grid.material.transparent=true;scene.add(grid);
+function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cyl(parent,x,y,z,rt,rb,h,m,n=8){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);cyl(g,0,.8*s,0,.16*s,.22*s,1.6*s,woodMat);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry((1.05-i*.18)*s,1.6*s,7),mat(i===0?0x405e35:0x527342));c.position.y=(1.65+i*.72)*s;c.castShadow=true;g.add(c)}scene.add(g)}
+function rock(x,z){const o=new THREE.Mesh(new THREE.DodecahedronGeometry(.55+Math.random()*.5,0),stoneMat);o.position.set(x,.35,z);o.scale.y=.7;o.castShadow=true;scene.add(o)}
+for(let i=0;i<110;i++){let x=(Math.random()-.5)*125,z=(Math.random()-.5)*125;if(Math.abs(x)<17&&Math.abs(z)<17)continue;tree(x,z,.65+Math.random()*.65)}
+for(let i=0;i<45;i++){let x=(Math.random()-.5)*110,z=(Math.random()-.5)*110;if(Math.abs(x)<18&&Math.abs(z)<18)continue;rock(x,z)}
+// streams, paths and decorative terrain
+const path=new THREE.Mesh(new THREE.PlaneGeometry(7,95),earth);path.rotation.x=-Math.PI/2;path.position.set(0,.025,5);path.receiveShadow=true;scene.add(path);
+const resources={food:500,wood:350,stone:250,gold:200,pop:5,cap:30};const units=[],buildings=[],enemies=[],resourceNodes=[];let selected=[],buildMode=null,gameStarted=false,age=1,elapsed=0,enemyTimer=0,won=false,lost=false;
+function node(type,x,z,amount=800){const g=new THREE.Group();g.position.set(x,0,z);if(type==='wood'){for(let i=0;i<3;i++){const l=cyl(g,(i-1)*.35,.35,0,.13,.16,.9,woodMat,7);l.rotation.z=Math.PI/2}tree(x,z,.7)}else if(type==='food'){const p=box(g,0,.18,0,1.2,.35,1.2,mat(0x769447));for(let i=0;i<5;i++)cyl(g,(Math.random()-.5)*.8,.5,(Math.random()-.5)*.8,.06,.06,.5,mat(0x4c7a32),5)}else{for(let i=0;i<5;i++){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.2),type==='stone'?stoneMat:gold);r.position.set((Math.random()-.5)*1.2,.35,(Math.random()-.5)*1.2);r.castShadow=true;g.add(r)}}scene.add(g);resourceNodes.push({type,x,z,amount,mesh:g})}
+node('wood',-12,-7);node('wood',-17,1);node('wood',-13,12);node('food',10,-9);node('food',13,0);node('stone',-9,15);node('gold',15,13);
+function makeHouse(type,x,z,team='player'){
+ const g=new THREE.Group();g.position.set(x,0,z);const wall=team==='player'?mat(0xb9a77f):mat(0x77716b),roof=team==='player'?roofMat:mat(0x42454a);
+ if(type==='town'){box(g,0,1.5,0,5,3.0,4,wall);const r=cyl(g,0,3.7,0,0,3.2,2.1,roof,4);r.rotation.y=Math.PI/4;box(g,0,2.8,2.03,1,.9,.08,woodMat);for(let i=-1;i<=1;i++)box(g,i*1.65,2.4,-2.05,.35,1.1,.35,stoneMat)}
+ else if(type==='house'||type==='farm'||type==='lumber'||type==='mine'){box(g,0,.85,0,2.8,1.7,2.4,wall);const r=new THREE.Mesh(new THREE.ConeGeometry(2.15,1.45,4),roof);r.position.y=2.4;r.rotation.y=Math.PI/4;r.castShadow=true;g.add(r);box(g,0,.65,1.22,.55,1.2,.08,woodMat);if(type==='farm'){for(let i=0;i<4;i++){const row=box(g,-.9+i*.6,.08,2,.12,.08,1.7,mat(0x4d7134));row.rotation.x=-.08}}}
+ else if(type==='barracks'||type==='archery'||type==='stable'){box(g,0,1.1,0,4,2.2,3,wall);const r=new THREE.Mesh(new THREE.ConeGeometry(2.8,1.6,4),roof);r.position.y=3;r.rotation.y=Math.PI/4;r.castShadow=true;g.add(r);box(g,0,.8,1.55,1.1,1.5,.1,woodMat)}
+ else if(type==='tower'){cyl(g,0,1.5,0,1.05,1.25,3,wall,8);cyl(g,0,3.1,0,1.35,1.1,.35,roof,8);cyl(g,0,3.55,0,.08,.08,.8,woodMat)}
+ scene.add(g);const b={type,x,z,team,hp:type==='town'?1600:type==='tower'?550:700,max:type==='town'?1600:type==='tower'?550:700,mesh:g};buildings.push(b);return b
+}
+const town=makeHouse('town',0,0);
+function makeUnit(kind,x,z,team='player'){const g=new THREE.Group();g.position.set(x,0,z);const enemy=team==='enemy',uniform=enemy?mat(0x535b68):kind==='villager'?mat(0x9b865e):kind==='archer'?blue:cloth;
+cyl(g,0,.48,0,.22,.28,.8,uniform,7);const head=new THREE.Mesh(new THREE.SphereGeometry(.19,9,7),skin);head.position.y=1.03;head.castShadow=true;g.add(head);
+if(kind==='cavalry'){const horse=box(g,0,.55,-.25,.95,.7,1.5,mat(0x5d4530));cyl(g,0,1, -.85,.18,.18,.8,mat(0x5d4530));for(let i of [-1,1])for(let j of [-1,1])box(g,i*.3,.2,-.25+j*.45,.12,.55,.12,dark)}
+else if(kind==='archer'){const bow=cyl(g,.28,.85,0,.035,.035,.8,woodMat);bow.rotation.z=Math.PI/2}
+else{box(g,.3,.85,0,.08,.8,.08,gold);box(g,.3,1.25,0,.08,.25,.08,dark)}
+const ring=new THREE.Mesh(new THREE.RingGeometry(.35,.48,24),new THREE.MeshBasicMaterial({color:team==='player'?0x71d2a0:0xe75d4e,side:THREE.DoubleSide,transparent:true,opacity:.8}));ring.rotation.x=-Math.PI/2;ring.position.y=.035;ring.visible=false;g.add(ring);
+scene.add(g);const u={kind,x,z,team,hp:kind==='cavalry'?180:kind==='villager'?65:110,max:kind==='cavalry'?180:kind==='villager'?65:110,speed:kind==='cavalry'?4.4:kind==='villager'?2.8:3.2,mesh:g,ring,order:null,target:null,attackCd:0,work:null};units.push(u);if(team==='enemy')enemies.push(u);return u}
+for(let i=0;i<5;i++)makeUnit('villager',(i-2)*1.5,5+(i%2));
+function enemyBase(){const b=makeHouse('town',34,-31,'enemy');b.hp=b.max=2400;b.mesh.scale.set(1.35,1.35,1.35);b.isEnemyBase=true;return b}const enemyHQ=enemyBase();
+for(let i=0;i<7;i++)makeUnit(i<4?'infantry':'archer',30+(i%4)*1.7,-26+Math.floor(i/4)*2,'enemy');
+function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.opacity=0,2300)}
+function sync(){for(const k of ['food','wood','stone','gold','pop'])$(k).textContent=Math.floor(resources[k])+(k==='pop'?'/'+resources.cap:'');$('age').textContent=age===1?'I · Kuruluş':age===2?'II · Yükseliş':'III · İmparatorluk'}
+function select(arr){selected=arr;units.forEach(u=>u.ring.visible=arr.includes(u));const p=arr[0];$('selection').style.display=p?'block':'none';if(p){$('selname').textContent=p.kind==='villager'?'Köylü':p.kind==='archer'?'Okçu':p.kind==='cavalry'?'Sipahi':p.team==='enemy'?'Düşman':'Yeniçeri';$('seldesc').textContent=p.team==='enemy'?'Düşman kuvveti':p.kind==='villager'?'Kaynak toplayabilir ve bina inşa edebilir.':'Savaş birimi · Sağ tıkla hedef belirle.';$('selhp').textContent=Math.ceil(p.hp)+' / '+p.max}}
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
+function point(e){mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(mouse,camera);return ray.ray.intersectPlane(groundPlane,hit)?hit.clone():null}
+renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+renderer.domElement.addEventListener('pointerdown',e=>{if(!gameStarted)return;const p=point(e);if(!p)return;if(e.button===2){if(selected.length){for(const u of selected){u.order={x:p.x,z:p.z};u.target=null;u.work=null}toast('Komut verildi.')}return}
+ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(scene.children,true);let found=null;for(const h of hits){let o=h.object;while(o.parent&&o.parent!==scene)o=o.parent;if(o.userData.unit){found=o.userData.unit;break}const u=units.find(v=>v.mesh===o);if(u){found=u;break}}
+if(found){select(e.shiftKey?[...selected,found]:[found]);return}
+if(buildMode){placeBuilding(buildMode,p.x,p.z);return}
+select([])});
+function placeBuilding(type,x,z){if(Math.abs(x)>55||Math.abs(z)>55){toast('Harita sınırına çok yakın.');return}const costs={house:{wood:80},farm:{wood:60},lumber:{wood:70},mine:{wood:70},barracks:{wood:150,gold:50},archery:{wood:120,gold:80},stable:{wood:180,gold:100},tower:{wood:100,stone:80}}[type];for(const k in costs)if(resources[k]<costs[k]){toast('Yeterli kaynak yok.');return}for(const k in costs)resources[k]-=costs[k];makeHouse(type,x,z);if(type==='house')resources.cap+=5;buildMode=null;toast('İnşa başladı: '+type);sync()}
+document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{if(!selected.some(u=>u.kind==='villager')){toast('Bina kurmak için önce köylü seç.');return}buildMode=b.dataset.build;toast('İnşa konumu için haritada boş bir yere tıkla.')});
+function train(kind){const cost={villager:{food:50},infantry:{food:60,gold:20},archer:{food:45,wood:25},cavalry:{food:90,gold:60}}[kind];if(resources.pop>=resources.cap){toast('Nüfus sınırına ulaşıldı. Ev inşa et.');return}for(const k in cost)if(resources[k]<cost[k]){toast('Yeterli kaynak yok.');return}for(const k in cost)resources[k]-=cost[k];resources.pop++;makeUnit(kind,town.x+(Math.random()-.5)*5,town.z+5+Math.random()*2);sync();toast(kind==='villager'?'Yeni köylü yetişti.':'Birlik eğitildi.')}
+$('villager').onclick=()=>train('villager');$('train').onclick=()=>{if(!buildings.some(b=>b.team==='player'&&['barracks','archery','stable'].includes(b.type))){toast('Önce kışla, okçu ocağı veya ahır inşa et.');return}const k=buildings.some(b=>b.type==='stable'&&b.team==='player')?'cavalry':buildings.some(b=>b.type==='archery'&&b.team==='player')?'archer':'infantry';train(k)};
+$('ageup').onclick=()=>{if(age>=3){toast('En yüksek çağa ulaştın.');return}if(resources.food<300||resources.gold<200){toast('Çağ atlamak için 300 yiyecek ve 200 altın gerekir.');return}resources.food-=300;resources.gold-=200;age++;sync();toast('Yeni çağ: '+(age===2?'Yükseliş':'İmparatorluk'))};
+$('attack').onclick=()=>{const army=units.filter(u=>u.team==='player'&&u.kind!=='villager');if(!army.length){toast('Önce asker yetiştir.');return}for(const u of army){u.order={x:enemyHQ.x-4+Math.random()*8,z:enemyHQ.z+Math.random()*8};u.target=enemyHQ}toast('Ordu düşman karargâhına ilerliyor.')};
+$('selectvill').onclick=()=>select(units.filter(u=>u.team==='player'&&u.kind==='villager'));$('selectarmy').onclick=()=>select(units.filter(u=>u.team==='player'&&u.kind!=='villager'));$('selectall').onclick=()=>select(units.filter(u=>u.team==='player'));$('cancel').onclick=()=>{buildMode=null;select([])};
+let keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+renderer.domElement.addEventListener('wheel',e=>{camera.position.y=Math.max(15,Math.min(55,camera.position.y+e.deltaY*.025));camera.position.z=Math.max(18,Math.min(70,camera.position.z+e.deltaY*.04))});
+function nearestNode(u){return resourceNodes.filter(n=>n.amount>0).sort((a,b)=>Math.hypot(a.x-u.x,a.z-u.z)-Math.hypot(b.x-u.x,b.z-u.z))[0]}
+let last=performance.now();function update(dt){elapsed+=dt;enemyTimer+=dt;
+if(keys.w||keys.arrowup)camera.position.z-=dt*16;if(keys.s||keys.arrowdown)camera.position.z+=dt*16;if(keys.a||keys.arrowleft)camera.position.x-=dt*16;if(keys.d||keys.arrowright)camera.position.x+=dt*16;camera.position.x=Math.max(-52,Math.min(52,camera.position.x));camera.position.z=Math.max(-50,Math.min(55,camera.position.z));
+for(const u of [...units]){if(u.order){const dx=u.order.x-u.x,dz=u.order.z-u.z,dist=Math.hypot(dx,dz);if(dist>.35){const step=Math.min(dist,u.speed*dt);u.x+=dx/dist*step;u.z+=dz/dist*step;u.mesh.rotation.y=Math.atan2(dx,dz)}else{u.order=null;if(u.work==='gather')u.work=null}}
+u.mesh.position.set(u.x,0,u.z);u.attackCd-=dt;
+if(u.team==='player'&&u.kind==='villager'&&u.work==='gather'){const n=u.node;if(n&&n.amount>0&&Math.hypot(u.x-n.x,u.z-n.z)<3){n.amount-=dt*7;resources[n.type]+=dt*7}}
+if(u.team==='enemy'){const target=units.filter(v=>v.team==='player').sort((a,b)=>Math.hypot(a.x-u.x,a.z-u.z)-Math.hypot(b.x-u.x,b.z-u.z))[0];if(target&&Math.hypot(target.x-u.x,target.z-u.z)<2.1){if(u.attackCd<=0){target.hp-=u.kind==='archer'?9:13;u.attackCd=1.15}}else if(target&&Math.hypot(target.x-u.x,target.z-u.z)<19&&!u.order){u.order={x:target.x,z:target.z};u.target=target}}
+if(u.team==='player'&&u.target){const t=u.target;if(t.hp>0&&Math.hypot(t.x-u.x,t.z-u.z)<3){if(u.attackCd<=0){t.hp-=u.kind==='archer'?18:u.kind==='cavalry'?28:16;u.attackCd=1.0}}else if(t.hp>0&&!u.order)u.order={x:t.x,z:t.z}}
+}
+for(const u of [...units])if(u.hp<=0){scene.remove(u.mesh);units.splice(units.indexOf(u),1);if(u.team==='enemy')enemies.splice(enemies.indexOf(u),1);resources.pop=Math.max(0,resources.pop-(u.team==='player'?1:0))}
+for(const b of buildings){if(b.team==='enemy'&&b!==enemyHQ)continue}
+if(enemyHQ.hp<=0&&!won){won=true;$('mission').textContent='Zafer';$('objective').textContent='Düşman karargâhı ele geçirildi. Anadolu’da yeni bir güç doğdu.';toast('ZAFER! Düşman karargâhı düştü.')}
+if(enemyTimer>48&&enemies.length<9&&enemyHQ.hp>0){enemyTimer=0;for(let i=0;i<2;i++)makeUnit(Math.random()>.5?'infantry':'archer',31+Math.random()*4,-28+Math.random()*4,'enemy');toast('Düşman takviye kuvvetleri geldi!')}
+if(elapsed>15&&$('mission').textContent==='Üssünü kur'){$('mission').textContent='Ordunu yetiştir';$('objective').textContent='Kışla inşa et, asker üret ve düşman karargâhına saldır.'}
+if(units.filter(u=>u.team==='player').length===0&&!lost){lost=true;$('mission').textContent='Yenilgi';toast('Tüm birliklerin kaybedildi. Sayfayı yenileyerek yeniden başla.')}
+if(selected[0])$('selhp').textContent=Math.ceil(selected[0].hp)+' / '+selected[0].max;
+sync()}
+function minimap(){const c=$('mapcanvas').getContext('2d');c.clearRect(0,0,150,110);c.fillStyle='#455b3b';c.fillRect(0,0,150,110);for(const b of buildings){c.fillStyle=b.team==='enemy'?'#d85c50':'#d6b36b';c.fillRect(75+b.x*1.0,55+b.z*.7,4,4)}for(const u of units){c.fillStyle=u.team==='enemy'?'#ed6257':'#9fe0a8';c.fillRect(75+u.x,55+u.z*.7,2,2)}}
+$('begin').onclick=()=>{$('start').style.display='none';gameStarted=true;toast('Beyliğin kaderi senin elinde. Köylüleri seç ve kaynak topla.')};
+function loop(now){const dt=Math.min(.04,(now-last)/1000);last=now;if(gameStarted)update(dt);minimap();renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>

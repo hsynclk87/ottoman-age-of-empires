@@ -50,11 +50,17 @@ button{border:1px solid #b18b4d;background:linear-gradient(#59482e,#30291e);colo
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-const natureLoader=new GLTFLoader();
+let natureLoader=null;
+try{
+ const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+ natureLoader=new GLTFLoader();
+}catch(err){
+ console.error('GLTF modeli yükleyicisi açılamadı; oyun temel modellerle devam edecek.',err);
+}
 const natureBase='https://cdn.jsdelivr.net/gh/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0@main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/nature/';
 const natureCache=new Map();
 function loadNatureModel(name){
+ if(!natureLoader)return Promise.resolve(null);
  if(!natureCache.has(name)) natureCache.set(name,natureLoader.loadAsync(natureBase+name+'.gltf').then(v=>v.scene).catch(err=>{console.error('3D model yüklenemedi:',name,err);natureCache.delete(name);return null}));
  return natureCache.get(name);
 }

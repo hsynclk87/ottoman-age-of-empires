@@ -52,7 +52,7 @@ window.__rtsStartRequested=false;
 window.__rtsBooted=false;
 window.addEventListener('error',e=>{const box=document.getElementById('bootError');if(box){box.style.display='block';box.textContent='Oyun motoru hatası: '+(e.message||'Bilinmeyen JavaScript hatası')}});
 window.addEventListener('unhandledrejection',e=>{const box=document.getElementById('bootError');if(box){box.style.display='block';box.textContent='Oyun başlatılamadı: '+(e.reason?.message||String(e.reason||'Harici dosya yüklenemedi'))}});
-document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('begin');if(b)b.addEventListener('click',()=>{window.__rtsStartRequested=true;const e=document.getElementById('bootError');if(e){e.style.display='block';e.textContent='Oyun motoru yükleniyor…';setTimeout(()=>{if(!window.__rtsBooted){e.textContent='Oyun motoru yüklenemedi. Tarayıcı konsolundaki ilk kırmızı hatayı kontrol edin.'}},5000)}})});
+{const b=document.getElementById('begin');if(b)b.addEventListener('click',()=>{window.__rtsStartRequested=true;const e=document.getElementById('bootError');if(e){e.style.display='block';e.textContent='Oyun motoru yükleniyor…';setTimeout(()=>{if(!window.__rtsBooted){e.textContent='Oyun motoru yüklenemedi. Tarayıcı konsolundaki ilk kırmızı hatayı kontrol edin.'}},5000)}})}
 </script>
 <script type="module">
 let THREE;

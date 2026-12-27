@@ -50,6 +50,22 @@ button{border:1px solid #b18b4d;background:linear-gradient(#59482e,#30291e);colo
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+const natureLoader=new GLTFLoader();
+const natureBase='https://cdn.jsdelivr.net/gh/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0@main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/nature/';
+const natureCache=new Map();
+function loadNatureModel(name){
+ if(!natureCache.has(name)) natureCache.set(name,natureLoader.loadAsync(natureBase+name+'.gltf').then(v=>v.scene).catch(err=>{console.error('3D model yüklenemedi:',name,err);natureCache.delete(name);return null}));
+ return natureCache.get(name);
+}
+function fitNatureModel(source,height){
+ const model=source.clone(true),bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
+ const scale=height/Math.max(size.y,.001);model.scale.setScalar(scale);
+ const fitted=new THREE.Box3().setFromObject(model);model.position.y-=fitted.min.y;
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide}}});
+ return model;
+}
+
 const $=id=>document.getElementById(id), scene=new THREE.Scene();scene.background=new THREE.Color(0x9ab0a0);scene.fog=new THREE.Fog(0x9ab0a0,45,115);
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,220);camera.position.set(0,29,34);camera.lookAt(0,0,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('game').appendChild(renderer.domElement);
@@ -75,67 +91,20 @@ if(parent[goal]===-1)return [navWorld(en.ix,en.iz)];const ids=[];let at=goal;whi
 function issueOrder(u,x,z){u.order={x,z};u.path=findPath(u.x,u.z,x,z);u.pathIndex=0;u.pathGoal={x,z}}
 
 function tree(x,z,s=1){
- const kind=Math.random();
- const type=kind<.18?'pine':kind<.31?'birch':'oak';
- const radius=(type==='pine'?1.0:1.28)*s;addObstacle(x,z,radius);
- const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.random()*Math.PI*2;
- const trunkMat=type==='birch'?mat(0xb7b09a):barkLight;
- const trunkGeo=new THREE.CylinderGeometry(.15*s,.31*s,2.25*s,9,4);
- const p=trunkGeo.attributes.position;
- for(let i=0;i<p.count;i++){const y=p.getY(i);p.setX(i,p.getX(i)+Math.sin(y*1.7)*.035*s);p.setZ(i,p.getZ(i)+Math.cos(y*1.3)*.03*s)}
- trunkGeo.computeVertexNormals();
- const trunk=new THREE.Mesh(trunkGeo,trunkMat);trunk.position.y=1.12*s;trunk.castShadow=true;g.add(trunk);
- for(let i=0;i<5;i++){const a=i*2.399,br=new THREE.Mesh(new THREE.CylinderGeometry(.035*s,.105*s,.75*s,6),barkDark);br.position.set(Math.cos(a)*.24*s,.22*s,Math.sin(a)*.24*s);br.rotation.z=Math.cos(a)*-.85;br.rotation.x=Math.sin(a)*.85;br.castShadow=true;g.add(br)}
- if(type==='pine'){
-  for(let tier=0;tier<5;tier++){
-   const y=(1.35+tier*.57)*s,r=(1.05-tier*.17)*s;
-   const cone=new THREE.Mesh(new THREE.ConeGeometry(r,.98*s,8,2),tier%2?leafMid:leafDark);
-   cone.position.y=y;cone.rotation.y=tier*.47;cone.castShadow=true;cone.receiveShadow=true;g.add(cone);
-   for(let j=0;j<4;j++){const a=j*Math.PI/2+tier*.55,tip=new THREE.Mesh(new THREE.ConeGeometry(.23*s,.62*s,6),tier%2?leafLight:leafMid);tip.position.set(Math.cos(a)*r*.58,y-.15*s,Math.sin(a)*r*.58);tip.rotation.z=Math.cos(a)*-.35;tip.rotation.x=Math.sin(a)*.35;g.add(tip)}
-  }
- }else{
-  const crown=new THREE.Group();crown.position.y=2.15*s;g.add(crown);
-  const clusters=type==='birch'?[
-   [0,.5,0,.62],[-.42,.12,.08,.56],[.42,.16,.12,.55],[.05,.08,.43,.53],[-.08,.12,-.43,.57],[.28,.72,-.2,.43],[-.32,.68,.2,.44],[0,.92,0,.42]
-  ]:[
-   [0,.12,0,.76],[-.57,.05,.05,.63],[.55,.08,.12,.64],[.08,.04,.57,.62],[-.1,.08,-.58,.65],[-.42,.52,-.32,.52],[.45,.5,-.3,.55],[.36,.5,.38,.53],[-.38,.49,.39,.5],[0,.72,0,.55]
-  ];
-  for(let i=0;i<clusters.length;i++){
-   const [cx,cy,cz,r]=clusters[i],palette=type==='birch'?[leafLight,leafMid,mat(0x77965a)]:[leafDark,leafMid,leafLight];
-   const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(r*s,1),palette[i%palette.length]);
-   mesh.position.set(cx*s,cy*s,cz*s);mesh.scale.set(1,.82+(i%3)*.08,1);mesh.rotation.set(i*.3,i*1.7,i*.2);mesh.castShadow=true;mesh.receiveShadow=true;crown.add(mesh)
-  }
-  if(type==='birch'){for(let i=0;i<7;i++){const mark=box(g,(Math.random()-.5)*.12*s,.45+i*.22*s,.15*s,.12*s,.035*s,.025*s,dark);mark.rotation.y=Math.random()*.5}}
-  for(let i=0;i<4;i++){const a=i*Math.PI/2+.5,branch=new THREE.Mesh(new THREE.CylinderGeometry(.035*s,.085*s,.9*s,6),barkLight);branch.position.set(Math.cos(a)*.35*s,1.8*s,Math.sin(a)*.35*s);branch.rotation.z=Math.cos(a)*-.8;branch.rotation.x=Math.sin(a)*.8;branch.castShadow=true;g.add(branch)}
- }
- scene.add(g)
+ const radius=1.05*s;addObstacle(x,z,radius);
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.random()*Math.PI*2;scene.add(g);
+ const marker=new THREE.Mesh(new THREE.CylinderGeometry(.13*s,.2*s,.55*s,7),barkDark);marker.position.y=.27*s;g.add(marker);
+ const variant=Math.random()>.5?'tree_single_A':'tree_single_B';
+ loadNatureModel(variant).then(src=>{if(!src||!g.parent)return;while(g.children.length)g.remove(g.children[0]);const model=fitNatureModel(src,4.1*s);g.add(model)});
 }
 function rock(x,z){
- const radius=1.05+Math.random()*.35;addObstacle(x,z,radius);
- const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.random()*Math.PI*2;
- const makeBoulder=(px,pz,scale,seed)=>{
-  const geo=new THREE.IcosahedronGeometry(1,1),pos=geo.attributes.position;
-  for(let i=0;i<pos.count;i++){
-   const v=new THREE.Vector3().fromBufferAttribute(pos,i),noise=Math.sin(v.x*8+seed)*Math.cos(v.y*7-seed)*Math.sin(v.z*9+seed*.4);
-   const k=1+noise*.13+Math.sin(v.x*17+v.z*11+seed)*.045;pos.setXYZ(i,v.x*k,v.y*k,v.z*k)
-  }
-  geo.computeVertexNormals();
-  const mesh=new THREE.Mesh(geo,[stoneDark,stoneMat,stoneLight][seed%3|0]);
-  mesh.position.set(px,scale.y*.46,pz);mesh.scale.set(scale.x,scale.y,scale.z);mesh.rotation.set(.08+seed*.03,seed*1.7,.06);mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);return mesh
- };
- const main=makeBoulder(0,0,{x:.92+Math.random()*.22,y:.85+Math.random()*.25,z:.78+Math.random()*.22},1);
- makeBoulder(-.58,.18,{x:.53,y:.53,z:.56},2);makeBoulder(.56,-.12,{x:.48,y:.43,z:.5},3);
- for(let i=0;i<7;i++){const a=i/7*Math.PI*2,r=.75+Math.random()*.28,peb=new THREE.Mesh(new THREE.DodecahedronGeometry(.12+Math.random()*.13,0),i%2?stoneDark:stoneLight);peb.position.set(Math.cos(a)*r,.08,Math.sin(a)*r);peb.scale.y=.6;peb.castShadow=true;g.add(peb)}
- const crackMat=mat(0x55564f);
- for(let i=0;i<3;i++){const seam=box(g,(i-1)*.22,.84,.03,.025,.018,.38,crackMat);seam.rotation.y=(i-1)*.38;seam.rotation.x=-.3}
- if(Math.random()>.45){const moss=new THREE.Mesh(new THREE.SphereGeometry(.24,7,5),mossMat);moss.scale.set(1,.2,.8);moss.position.set(-.34,.76,.25);g.add(moss)}
- scene.add(g)
+ addObstacle(x,z,1.05);
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.random()*Math.PI*2;scene.add(g);
+ const marker=new THREE.Mesh(new THREE.DodecahedronGeometry(.55,0),stoneMat);marker.position.y=.35;g.add(marker);
+ const variants=['rock_single_A','rock_single_B','rock_single_C','rock_single_D','rock_single_E'];
+ const pick=variants[(Math.random()*variants.length)|0];
+ loadNatureModel(pick).then(src=>{if(!src||!g.parent)return;while(g.children.length)g.remove(g.children[0]);const model=fitNatureModel(src,1.45);model.scale.multiplyScalar(1+Math.random()*.22);model.rotation.y=Math.random()*Math.PI*2;g.add(model)});
 }
-for(let i=0;i<110;i++){let x=(Math.random()-.5)*125,z=(Math.random()-.5)*125;if(Math.abs(x)<17&&Math.abs(z)<17)continue;tree(x,z,.65+Math.random()*.65)}
-for(let i=0;i<45;i++){let x=(Math.random()-.5)*110,z=(Math.random()-.5)*110;if(Math.abs(x)<18&&Math.abs(z)<18)continue;rock(x,z)}
-// streams, paths and decorative terrain
-const path=new THREE.Mesh(new THREE.PlaneGeometry(7,95),earth);path.rotation.x=-Math.PI/2;path.position.set(0,.025,5);path.receiveShadow=true;scene.add(path);
-const resources={food:500,wood:350,stone:250,gold:200,pop:5,cap:30};const units=[],buildings=[],enemies=[],resourceNodes=[];let selected=[],buildMode=null,gameStarted=false,age=1,elapsed=0,enemyTimer=0,won=false,lost=false;
 function node(type,x,z,amount=800){
  const g=new THREE.Group();g.position.set(x,0,z);
  if(type==='wood'){

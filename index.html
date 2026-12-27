@@ -82,6 +82,11 @@ const grid=new THREE.GridHelper(140,70,0x536844,0x61764d);grid.position.y=.015;g
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function cyl(parent,x,y,z,rt,rb,h,m,n=8){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 
+// Core game state: keep every collection and runtime flag initialized before map generation.
+const resourceNodes=[],buildings=[],units=[],enemies=[];
+const resources={food:300,wood:300,stone:150,gold:150,pop:5,cap:15};
+let selected=[],age=1,elapsed=0,enemyTimer=0,won=false,lost=false;
+let buildMode=null,gameStarted=false,pointerStart=null,dragging=false;
 const NAV_N=101,NAV_STEP=1.25,NAV_HALF=50,NAV_BLOCK=new Uint8Array(NAV_N*NAV_N),navObstacles=[];
 function navIndex(ix,iz){return iz*NAV_N+ix}
 function navWorld(ix,iz){return {x:(ix-NAV_HALF)*NAV_STEP,z:(iz-NAV_HALF)*NAV_STEP}}

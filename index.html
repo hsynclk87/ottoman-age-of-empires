@@ -136,7 +136,27 @@ for(let i=0;i<45;i++){let x=(Math.random()-.5)*110,z=(Math.random()-.5)*110;if(M
 // streams, paths and decorative terrain
 const path=new THREE.Mesh(new THREE.PlaneGeometry(7,95),earth);path.rotation.x=-Math.PI/2;path.position.set(0,.025,5);path.receiveShadow=true;scene.add(path);
 const resources={food:500,wood:350,stone:250,gold:200,pop:5,cap:30};const units=[],buildings=[],enemies=[],resourceNodes=[];let selected=[],buildMode=null,gameStarted=false,age=1,elapsed=0,enemyTimer=0,won=false,lost=false;
-function node(type,x,z,amount=800){const g=new THREE.Group();g.position.set(x,0,z);if(type==='wood'){for(let i=0;i<3;i++){const l=cyl(g,(i-1)*.35,.35,0,.13,.16,.9,woodMat,7);l.rotation.z=Math.PI/2}tree(x,z,.7)}else if(type==='food'){const p=box(g,0,.18,0,1.2,.35,1.2,mat(0x769447));for(let i=0;i<5;i++)cyl(g,(Math.random()-.5)*.8,.5,(Math.random()-.5)*.8,.06,.06,.5,mat(0x4c7a32),5)}else{for(let i=0;i<5;i++){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.2),type==='stone'?stoneMat:gold);r.position.set((Math.random()-.5)*1.2,.35,(Math.random()-.5)*1.2);r.castShadow=true;g.add(r)}}scene.add(g);resourceNodes.push({type,x,z,amount,mesh:g})}
+function node(type,x,z,amount=800){
+ const g=new THREE.Group();g.position.set(x,0,z);
+ if(type==='wood'){
+  for(let i=0;i<3;i++){const l=cyl(g,(i-1)*.35,.25,0,.17,.2,.95,woodMat,9);l.rotation.z=Math.PI/2;for(let e of [-1,1])cyl(g,(i-1)*.35+e*.49,.25,0,.205,.205,.035,barkLight,9)}
+  const stump=cyl(g,0,.22,-.72,.24,.3,.44,barkDark,8);stump.rotation.x=.12;
+  tree(x,z,.7)
+ }else if(type==='food'){
+  const p=box(g,0,.18,0,1.2,.35,1.2,mat(0x769447));for(let i=0;i<5;i++)cyl(g,(Math.random()-.5)*.8,.5,(Math.random()-.5)*.8,.06,.06,.5,mat(0x4c7a32),5)
+ }else{
+  const isStone=type==='stone',baseMat=isStone?stoneMat:mat(0x746b43),bright=isStone?stoneLight:gold,darkOre=isStone?stoneDark:mat(0x4b493c);
+  for(let i=0;i<7;i++){
+   const a=i/7*Math.PI*2,rad=.35+Math.random()*.38,sz=.48+Math.random()*.26;
+   const geo=new THREE.IcosahedronGeometry(sz,1),p=geo.attributes.position;
+   for(let j=0;j<p.count;j++){const v=new THREE.Vector3().fromBufferAttribute(p,j),k=1+Math.sin(v.x*9+i)*Math.cos(v.z*7+i)*.12;p.setXYZ(j,v.x*k,v.y*k,v.z*k)}geo.computeVertexNormals();
+   const b=new THREE.Mesh(geo,i%3===0?darkOre:baseMat);b.position.set(Math.cos(a)*rad,.3+sz*.18,Math.sin(a)*rad);b.scale.set(1,.68+Math.random()*.22,.82);b.rotation.set(.1,Math.random()*Math.PI,.08);b.castShadow=true;b.receiveShadow=true;g.add(b);
+   if(!isStone){const vein=new THREE.Mesh(new THREE.ConeGeometry(.12,.48,5),bright);vein.position.set(Math.cos(a)*rad,.55+sz*.2,Math.sin(a)*rad);vein.rotation.z=(Math.random()-.5)*.65;vein.castShadow=true;g.add(vein)}
+  }
+  for(let i=0;i<5;i++){const chip=new THREE.Mesh(new THREE.DodecahedronGeometry(.11+Math.random()*.1,0),isStone?stoneLight:gold);const a=Math.random()*Math.PI*2;chip.position.set(Math.cos(a)*1.05,.08,Math.sin(a)*1.05);g.add(chip)}
+ }
+ scene.add(g);resourceNodes.push({type,x,z,amount,mesh:g})
+}
 node('wood',-12,-7);node('wood',-17,1);node('wood',-13,12);node('food',10,-9);node('food',13,0);node('stone',-9,15);node('gold',15,13);
 function makeHouse(type,x,z,team='player'){
  const g=new THREE.Group();g.position.set(x,0,z);
@@ -195,6 +215,19 @@ function makeHouse(type,x,z,team='player'){
   for(let course=0;course<2;course++)for(let side of [-1,1])for(let i=0;i<4;i++){
    const block=detailBox(-1.2+i*.8,.28+course*.27,side*1.37,.72,.2,.13,course===0?stoneMat:mat(0xa89c80));
    block.rotation.y=side===1?0:Math.PI;
+  }
+  // Exposed Ottoman timber framing and diagonal corner braces.
+  for(let sx of [-1,1]){
+   detailBox(sx*1.48,.9,1.37,.13,1.8,.13,timber);
+   detailBox(sx*1.48,.9,-1.37,.13,1.8,.13,timber);
+   const brace=detailBox(sx*.98,.82,1.405,.78,.105,.1,timber);brace.rotation.z=sx*.62;
+  }
+  detailBox(0,.35,1.405,2.95,.13,.12,timber);
+  detailBox(0,1.68,1.405,2.95,.13,.12,timber);
+  // Individual stone corner quoins break up the flat plaster silhouette.
+  for(let sx of [-1,1])for(let row=0;row<4;row++){
+   const q=detailBox(sx*1.57,.28+row*.36,1.39,.18,.27,.12,row%2?stoneLight:stoneMat);
+   q.rotation.z=(row%2?.06:-.04);
   }
   // Door lintel, iron handle and stone doorstep
   detailBox(0,1.34,1.48,.82,.12,.12,timber);detailBox(.23,.78,1.515,.055,.12,.035,gold);

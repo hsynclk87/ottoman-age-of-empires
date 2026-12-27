@@ -87,7 +87,27 @@ function makeHouse(type,x,z,team='player'){
  const g=new THREE.Group();g.position.set(x,0,z);
  const player=team==='player',wall=player?mat(0xc8b995):mat(0x77736d),roof=player?mat(0x8e4630):mat(0x42454a),timber=mat(0x493321),plaster=mat(0xe0d0aa),iron=mat(0x343b3c);
  const detailBox=(px,py,pz,w,h,d,m)=>box(g,px,py,pz,w,h,d,m);
- const roofPyramid=(w,h,d,y,m)=>{const r=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.72,h,4),m);r.position.y=y;r.rotation.y=Math.PI/4;r.castShadow=true;g.add(r);return r};
+ const roofPyramid=(w,h,d,y,m)=>{
+  // Hand-built rectangular Ottoman gable roof: two sloped planes, closed gable ends and ridge beam.
+  const hw=w/2,hd=d/2,base=y-h/2,peak=y+h/2;
+  const verts=[
+   -hw,base,-hd, 0,peak,-hd, 0,peak,hd, -hw,base,hd,
+   0,peak,-hd, hw,base,-hd, hw,base,hd, 0,peak,hd,
+   -hw,base,-hd, hw,base,-hd, 0,peak,-hd,
+   -hw,base,hd, 0,peak,hd, hw,base,hd
+  ];
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex([0,1,2,0,2,3,4,5,6,4,6,7,8,9,10,11,12,13]);geo.computeVertexNormals();
+  const roofMesh=new THREE.Mesh(geo,m);roofMesh.castShadow=true;roofMesh.receiveShadow=true;g.add(roofMesh);
+  // Heavy eaves and ridge cap
+  box(g,-hw,base+.04,0,.16,.18,d+.22,timber);box(g,hw,base+.04,0,.16,.18,d+.22,timber);
+  box(g,0,peak+.035,0,.16,.16,d+.2,woodMat);
+  // Repeated roof battens create visible tile courses
+  for(let side of [-1,1])for(let row=1;row<=4;row++){
+   const xx=side*(hw*(1-row*.17)), yy=peak-(h*(row*.17))+.04;
+   const batten=box(g,xx,yy,0,.09,.075,d+.08,roofMat);batten.rotation.z=side*.38;
+  }
+  return roofMesh
+ };
  if(type==='town'){
   detailBox(0,1.65,0,5.6,3.3,4.6,wall);detailBox(0,.18,0,5.9,.36,4.9,stoneMat);
   roofPyramid(3.2,2.25,3,4.35,roof);
@@ -105,6 +125,22 @@ function makeHouse(type,x,z,team='player'){
   detailBox(0,.72,1.38,.68,1.22,.12,timber);detailBox(0,.7,1.45,.42,.9,.05,woodMat);
   for(let sx of [-1,1]){detailBox(sx*1.02,1.15,1.37,.55,.62,.1,timber);detailBox(sx*1.02,1.15,1.44,.39,.45,.05,mat(0x8caaa0));}
   detailBox(0,1.85,-1.37,3.3,.12,.16,timber);
+  // Hand-built masonry courses around the lower walls
+  for(let course=0;course<2;course++)for(let side of [-1,1])for(let i=0;i<4;i++){
+   const block=detailBox(-1.2+i*.8,.28+course*.27,side*1.37,.72,.2,.13,course===0?stoneMat:mat(0xa89c80));
+   block.rotation.y=side===1?0:Math.PI;
+  }
+  // Door lintel, iron handle and stone doorstep
+  detailBox(0,1.34,1.48,.82,.12,.12,timber);detailBox(.23,.78,1.515,.055,.12,.035,gold);
+  detailBox(0,.08,1.62,1.12,.16,.48,stoneMat);
+  // Window crossbars and wooden shutters
+  for(let sx of [-1,1]){
+   detailBox(sx*1.02,1.15,1.49,.08,.62,.07,timber);
+   detailBox(sx*1.02,1.15,1.53,.48,.07,.035,timber);
+   detailBox(sx*1.32,1.15,1.49,.12,.66,.1,roofMat);
+  }
+  // Chimney with cap
+  detailBox(-1.18,2.35,-.82,.38,.9,.38,wall);detailBox(-1.18,2.82,-.82,.52,.12,.52,stoneMat);
   if(type==='farm'){for(let i=0;i<5;i++){const row=detailBox(-1.35+i*.67,.12,2.25,.1,.09,1.7,mat(0x4d7134));row.rotation.x=-.06;}for(let i=0;i<4;i++){const crop=cyl(g,-1.2+i*.8,.45,2.25,.045,.05,.62,mat(0x9aa64d),5);crop.rotation.z=.12;}}
   if(type==='lumber'){for(let i=0;i<3;i++){const log=cyl(g,-.9+i*.8,.28,-1.75,.16,.16,1.2,woodMat,8);log.rotation.x=Math.PI/2;}detailBox(1.45,.65,-.8,.35,1.3,.35,timber);}
   if(type==='mine'){for(let i=0;i<3;i++){const ore=new THREE.Mesh(new THREE.DodecahedronGeometry(.22),i===2?gold:stoneMat);ore.position.set(-1+i*.55,.3,-1.8);ore.castShadow=true;g.add(ore);}}
@@ -113,9 +149,19 @@ function makeHouse(type,x,z,team='player'){
   detailBox(0,.9,1.82,1.25,1.75,.14,timber);detailBox(0,.9,1.91,.92,1.45,.06,woodMat);
   for(let sx of [-1.5,1.5]){detailBox(sx,1.55,1.8,.7,.85,.1,timber);detailBox(sx,1.55,1.87,.5,.62,.05,mat(0x84978d));}
   for(let sx of [-2.2,2.2])detailBox(sx,1.2,0,.18,2.4,.18,timber);
-  if(type==='stable'){for(let i=0;i<3;i++)detailBox(-1.3+i*1.3,.55,-2.05,.08,1.1,.08,timber);}
+  if(type==='stable'){
+   for(let i=0;i<3;i++)detailBox(-1.3+i*1.3,.55,-2.05,.08,1.1,.08,timber);
+   // Hay loft, feed trough and stable sign
+   detailBox(0,2.15,-1.78,2.2,.14,.28,timber);detailBox(0,.28,2.02,2.5,.42,.38,woodMat);
+   detailBox(0,2.7,1.88,.72,.34,.08,cloth);
+  }
   if(type==='archery'){for(let i=0;i<3;i++){const bow=new THREE.Mesh(new THREE.TorusGeometry(.25,.035,6,14,Math.PI),woodMat);bow.position.set(-1+i,1.05,-2);bow.rotation.y=Math.PI/2;g.add(bow);}}
-  if(type==='barracks'){const bannerPole=cyl(g,1.8,3.8,-1.3,.035,.035,1.8,iron,8);detailBox(2.05,4.15,-1.3,.55,.42,.04,cloth);}
+  if(type==='barracks'){
+   const bannerPole=cyl(g,1.8,3.8,-1.3,.035,.035,1.8,iron,8);detailBox(2.05,4.15,-1.3,.55,.42,.04,cloth);
+   // Weapon rack and timber defensive braces
+   for(let i=0;i<4;i++){const rack=cyl(g,-1.55+i*.42,.92,-2.02,.025,.025,1.35,woodMat,6);rack.rotation.z=-.08;const blade=new THREE.Mesh(new THREE.ConeGeometry(.07,.2,5),metal);blade.position.set(-1.55+i*.42,1.62,-2.02);g.add(blade)}
+   for(let sx of [-1,1]){const brace=box(g,sx*2.12,1.3,1.76,.12,1.55,.12,timber);brace.rotation.z=sx*.32;}
+  }
  }else if(type==='tower'){
   cyl(g,0,1.65,0,1.2,1.45,3.3,wall,10);cyl(g,0,3.35,0,1.42,1.18,.35,stoneMat,10);cyl(g,0,3.75,0,1.25,1.25,.65,roof,10);
   for(let i=0;i<8;i++){const angle=i*Math.PI/4;const mer=box(g,Math.cos(angle)*1.22,3.65,Math.sin(angle)*1.22,.28,.7,.28,wall);mer.rotation.y=-angle;}

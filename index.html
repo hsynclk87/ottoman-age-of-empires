@@ -172,10 +172,10 @@ function makeHouse(type,x,z,team='player'){
 }
 const town=makeHouse('town',0,0);
 function makeUnit(kind,x,z,team='player'){
- const g=new THREE.Group();g.position.set(x,0,z);const enemy=team==='enemy';
+ const g=new THREE.Group();g.position.set(x,0,z);const enemy=team==='enemy';const anim=[];
  const tunic=enemy?mat(0x59616d):kind==='villager'?mat(0x9a8056):kind==='archer'?mat(0x315e80):mat(0x8e2924);
  const leather=mat(0x493326),metal=mat(0x777f82),bright=mat(0xc5a35b),ivory=mat(0xe4d6b7);
- const limb=(px,py,pz,len,m,rot=0)=>{const q=cyl(g,px,py,pz,.075,.09,len,m,7);q.rotation.z=rot;return q};
+ const limb=(px,py,pz,len,m,rot=0)=>{const q=cyl(g,px,py,pz,.075,.09,len,m,7);q.rotation.z=rot;anim.push({mesh:q,base:rot,phase:anim.length});return q};
  if(kind==='cavalry'){
   const horse=mat(enemy?0x4b4c50:0x68472f),mane=mat(0x2d2521);
   // horse torso, neck, head, muzzle and four articulated-looking legs
@@ -222,8 +222,83 @@ function makeUnit(kind,x,z,team='player'){
   }
   for(let sx of [-1,1]){limb(sx*.13,.16,0,.38,leather,sx*.04);box(g,sx*.13,.035,.02,.17,.09,.28,dark);}
  }
+
+ // Hand-built Ottoman character and horse detailing: layered geometry, not flat textures.
+ if(kind==='cavalry'){
+  const hide=mat(enemy?0x51413a:0x765238),brass=mat(0xb18a45),clothTrim=mat(enemy?0x59616d:0x9d2925);
+  // Horse facial structure, ears, eyes and nostrils.
+  for(const sx of [-1,1]){
+   const ear=new THREE.Mesh(new THREE.ConeGeometry(.065,.24,7),horse);ear.position.set(sx*.105,1.72,-.98);ear.rotation.z=sx*.22;g.add(ear);
+   const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),mat(0x171311));eye.position.set(sx*.177,1.49,-1.12);g.add(eye);
+   const nostril=new THREE.Mesh(new THREE.SphereGeometry(.025,7,5),mat(0x171311));nostril.position.set(sx*.09,1.36,-1.36);g.add(nostril);
+   // Bridle cheek straps and bit.
+   const strap=box(g,sx*.17,1.43,-1.08,.035,.28,.045,hide);strap.rotation.x=-.28;
+   const rein=cyl(g,sx*.2,1.27,-.72,.018,.018,.68,hide,6);rein.rotation.x=-.55;
+   const stirrup=box(g,sx*.36,.76,-.08,.055,.28,.07,brass);
+   box(g,sx*.36,.61,-.08,.18,.045,.12,hide);
+  }
+  const brow=box(g,0,1.57,-1.1,.27,.045,.06,hide);
+  // Tail, mane locks, breast collar and layered saddle blanket.
+  const tail=new THREE.Mesh(new THREE.CylinderGeometry(.035,.075,.62,7),mane);tail.position.set(0,.84,.48);tail.rotation.x=-.28;g.add(tail);
+  for(let i=0;i<5;i++){const lock=new THREE.Mesh(new THREE.ConeGeometry(.055,.36,6),mane);lock.position.set((i-2)*.065,1.55,-.7);lock.rotation.x=-.62;g.add(lock)}
+  const blanket=box(g,0,1.31,-.12,.7,.12,.78,clothTrim);blanket.position.y=1.25;
+  box(g,0,1.185,-.12,.72,.035,.8,brass);
+  const breast=box(g,0,1.02,-.72,.5,.09,.12,hide);breast.rotation.x=-.2;
+  for(let sx of [-1,1]){const flank=box(g,sx*.3,.93,-.12,.07,.35,.68,hide);flank.rotation.z=sx*.12}
+  // Rider's layered kaftan, shoulder guards, belt and helmet/turban details.
+  const riderRobe=box(g,0,1.72,-.02,.44,.52,.28,tunic);riderRobe.rotation.x=-.08;
+  box(g,0,1.49,-.17,.48,.09,.08,leather);
+  box(g,0,1.49,-.22,.09,.1,.035,brass);
+  for(let sx of [-1,1]){
+   const pauldron=new THREE.Mesh(new THREE.SphereGeometry(.16,9,7),metal);pauldron.position.set(sx*.22,1.98,-.02);pauldron.scale.set(1,.62,1);g.add(pauldron);
+   const arm=cyl(g,sx*.3,1.78,-.02,.085,.1,.42,tunic,8);arm.rotation.z=sx*.18;
+   const cuff=cyl(g,sx*.34,1.58,-.02,.09,.095,.09,brass,8);
+   for(let j=0;j<3;j++){const plate=box(g,sx*.22,1.91-j*.09,-.15,.13,.055,.035,brass)}
+  }
+  for(let i=0;i<3;i++){const turbanBand=new THREE.Mesh(new THREE.TorusGeometry(.19-i*.018,.018,5,14),i===1?brass:ivory);turbanBand.position.set(0,2.43+i*.035,0);turbanBand.rotation.x=Math.PI/2;g.add(turbanBand)}
+  const plume=new THREE.Mesh(new THREE.ConeGeometry(.055,.28,7),clothTrim);plume.position.set(0,2.62,0);plume.rotation.z=-.16;g.add(plume);
+ }else{
+  const trim=mat(enemy?0x9b9b96:0xc3a15d),darkLeather=mat(0x35271f),cloth2=mat(enemy?0x424b58:kind==='villager'?0x75603f:kind==='archer'?0x24445b:0x6f211d);
+  // Layered kaftan front, hem piping, shoulder seams and a detailed belt clasp.
+  const apron=box(g,0,.51,.185,.27,.57,.035,cloth2);apron.rotation.x=-.035;
+  box(g,0,.22,0,.5,.045,.39,trim);
+  box(g,0,.82,.18,.36,.045,.035,trim);
+  box(g,0,.25,.215,.09,.12,.035,bright);
+  for(let sx of [-1,1]){
+   const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.14,9,7),kind==='villager'?tunic:metal);shoulder.position.set(sx*.29,.82,0);shoulder.scale.set(1,.68,1);g.add(shoulder);
+   const sleeve=cyl(g,sx*.39,.66,0,.095,.11,.35,tunic,8);sleeve.rotation.z=sx*.22;
+   const cuff=cyl(g,sx*.43,.48,0,.09,.095,.07,trim,8);
+   const hand=new THREE.Mesh(new THREE.SphereGeometry(.075,8,7),skin);hand.position.set(sx*.44,.39,.015);g.add(hand);
+   const boot=box(g,sx*.13,.105,.075,.19,.2,.32,darkLeather);boot.rotation.x=-.06;
+   const shin=box(g,sx*.13,.27,-.005,.14,.25,.17,kind==='villager'?leather:metal);
+   if(kind!=='villager'){
+    const knee=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),metal);knee.position.set(sx*.13,.39,.02);g.add(knee);
+   }
+   // Face profile, ears and eyes.
+   const eye=new THREE.Mesh(new THREE.SphereGeometry(.022,7,5),mat(0x211914));eye.position.set(sx*.075,1.16,.153);g.add(eye);
+   const ear=new THREE.Mesh(new THREE.SphereGeometry(.045,7,6),skin);ear.position.set(sx*.18,1.12,0);g.add(ear);
+  }
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(.045,.12,6),skin);nose.position.set(0,1.105,.18);nose.rotation.x=Math.PI/2;g.add(nose);
+  // Turban folds and cloth tail; infantry gets a mail collar and chest plates.
+  if(kind!=='villager'){
+   const collar=new THREE.Mesh(new THREE.TorusGeometry(.19,.035,6,14),metal);collar.position.set(0,.93,0);collar.rotation.x=Math.PI/2;g.add(collar);
+   for(let j=0;j<3;j++){const plate=box(g,0,.77-j*.12,.185,.3,.075,.035,trim);plate.rotation.z=(j-1)*.025}
+   const sash=box(g,.08,.57,.21,.08,.55,.035,bright);sash.rotation.z=-.18;
+  }
+  for(let j=0;j<3;j++){const fold=new THREE.Mesh(new THREE.TorusGeometry(.19-j*.012,.018,5,14),j===1?trim:ivory);fold.position.set(0,1.32+j*.045,0);fold.rotation.x=Math.PI/2;g.add(fold)}
+  const clothTail=box(g,-.17,1.22,-.13,.12,.27,.055,ivory);clothTail.rotation.z=-.25;
+  if(kind==='archer'){
+   const bracer=box(g,.4,.78,.08,.12,.25,.13,leather);bracer.rotation.z=-.1;
+   const bowGrip=cyl(g,.43,.91,.07,.055,.055,.12,bright,7);
+  }
+  if(kind==='infantry'){
+   const helmetRim=cyl(g,0,1.25,0,.24,.24,.045,bright,10);
+   const noseGuard=box(g,0,1.13,.19,.055,.24,.045,metal);
+  }
+ }
+
  const ring=new THREE.Mesh(new THREE.RingGeometry(.42,.55,24),new THREE.MeshBasicMaterial({color:team==='player'?0x71d2a0:0xe75d4e,side:THREE.DoubleSide,transparent:true,opacity:.8}));ring.rotation.x=-Math.PI/2;ring.position.y=.035;ring.visible=false;g.add(ring);
- scene.add(g);const u={kind,x,z,team,hp:kind==='cavalry'?180:kind==='villager'?65:110,max:kind==='cavalry'?180:kind==='villager'?65:110,speed:kind==='cavalry'?4.4:kind==='villager'?2.8:3.2,mesh:g,ring,order:null,path:[],pathIndex:0,pathGoal:null,target:null,attackCd:0,work:null};units.push(u);if(team==='enemy')enemies.push(u);return u
+ scene.add(g);const u={kind,x,z,team,hp:kind==='cavalry'?180:kind==='villager'?65:110,max:kind==='cavalry'?180:kind==='villager'?65:110,speed:kind==='cavalry'?4.4:kind==='villager'?2.8:3.2,mesh:g,ring,order:null,path:[],pathIndex:0,pathGoal:null,target:null,attackCd:0,work:null,anim,animTime:Math.random()*6.28};units.push(u);if(team==='enemy')enemies.push(u);return u
 }
 for(let i=0;i<5;i++)makeUnit('villager',(i-2)*1.5,5+(i%2));
 function enemyBase(){const b=makeHouse('town',34,-31,'enemy');b.hp=b.max=2400;b.mesh.scale.set(1.35,1.35,1.35);b.isEnemyBase=true;return b}const enemyHQ=enemyBase();
@@ -255,7 +330,7 @@ function nearestNode(u){return resourceNodes.filter(n=>n.amount>0).sort((a,b)=>M
 let last=performance.now();function update(dt){elapsed+=dt;enemyTimer+=dt;
 if(keys.w||keys.arrowup)camera.position.z-=dt*16;if(keys.s||keys.arrowdown)camera.position.z+=dt*16;if(keys.a||keys.arrowleft)camera.position.x-=dt*16;if(keys.d||keys.arrowright)camera.position.x+=dt*16;camera.position.x=Math.max(-52,Math.min(52,camera.position.x));camera.position.z=Math.max(-50,Math.min(55,camera.position.z));
 for(const u of [...units]){if(u.order){if(!u.pathGoal||Math.hypot(u.order.x-u.pathGoal.x,u.order.z-u.pathGoal.z)>1.4){u.path=findPath(u.x,u.z,u.order.x,u.order.z);u.pathIndex=0;u.pathGoal={x:u.order.x,z:u.order.z}}const wp=u.path&&u.path[u.pathIndex];if(wp){let dx=wp.x-u.x,dz=wp.z-u.z;const dist=Math.hypot(dx,dz);if(dist>.22){let ax=0,az=0;for(const other of units){if(other===u||other.team!==u.team)continue;const ox=u.x-other.x,oz=u.z-other.z,od=Math.hypot(ox,oz);if(od>0&&od<1.25){const force=(1.25-od)/1.25;ax+=ox/od*force;az+=oz/od*force}}const steer=Math.hypot(dx+ax*1.35,dz+az*1.35);if(steer>.001){dx=(dx+ax*1.35)/steer;dz=(dz+az*1.35)/steer;const step=Math.min(dist,u.speed*dt);u.x+=dx*step;u.z+=dz*step;u.mesh.rotation.y=Math.atan2(dx,dz)}}else{u.pathIndex++;if(u.pathIndex>=u.path.length){u.order=null;u.path=[];u.pathGoal=null;if(u.work==='gather')u.work=null}}}else{u.order=null}} 
-u.mesh.position.set(u.x,0,u.z);u.attackCd-=dt;
+u.mesh.position.set(u.x,0,u.z);u.animTime+=dt*(u.order?8:2.2);const moving=!!u.order;u.mesh.position.y=(u.kind==='cavalry'?.035:.018)*Math.sin(u.animTime*(moving?1.7:.7));for(const a of u.anim){const swing=Math.sin(u.animTime+(a.phase<2?0:Math.PI))*(moving?.42:.045);a.mesh.rotation.z=a.base+swing;}if(u.kind==='cavalry'){u.mesh.rotation.z=Math.sin(u.animTime*(moving?1.7:.7))*(moving?.025:.008)}u.attackCd-=dt;
 if(u.team==='player'&&u.kind==='villager'&&u.work==='gather'){const n=u.node;if(n&&n.amount>0&&Math.hypot(u.x-n.x,u.z-n.z)<3){n.amount-=dt*7;resources[n.type]+=dt*7}}
 if(u.team==='enemy'){const target=units.filter(v=>v.team==='player').sort((a,b)=>Math.hypot(a.x-u.x,a.z-u.z)-Math.hypot(b.x-u.x,b.z-u.z))[0];if(target&&Math.hypot(target.x-u.x,target.z-u.z)<2.1){if(u.attackCd<=0){target.hp-=u.kind==='archer'?9:13;u.attackCd=1.15}}else if(target&&Math.hypot(target.x-u.x,target.z-u.z)<19&&!u.order){issueOrder(u,target.x,target.z);u.target=target}}
 if(u.team==='player'&&u.target){const t=u.target;if(t.hp>0&&Math.hypot(t.x-u.x,t.z-u.z)<3){if(u.attackCd<=0){t.hp-=u.kind==='archer'?18:u.kind==='cavalry'?28:16;u.attackCd=1.0}}else if(t.hp>0&&!u.order)issueOrder(u,t.x,t.z)}

@@ -69,21 +69,101 @@ const resources={food:500,wood:350,stone:250,gold:200,pop:5,cap:30};const units=
 function node(type,x,z,amount=800){const g=new THREE.Group();g.position.set(x,0,z);if(type==='wood'){for(let i=0;i<3;i++){const l=cyl(g,(i-1)*.35,.35,0,.13,.16,.9,woodMat,7);l.rotation.z=Math.PI/2}tree(x,z,.7)}else if(type==='food'){const p=box(g,0,.18,0,1.2,.35,1.2,mat(0x769447));for(let i=0;i<5;i++)cyl(g,(Math.random()-.5)*.8,.5,(Math.random()-.5)*.8,.06,.06,.5,mat(0x4c7a32),5)}else{for(let i=0;i<5;i++){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.2),type==='stone'?stoneMat:gold);r.position.set((Math.random()-.5)*1.2,.35,(Math.random()-.5)*1.2);r.castShadow=true;g.add(r)}}scene.add(g);resourceNodes.push({type,x,z,amount,mesh:g})}
 node('wood',-12,-7);node('wood',-17,1);node('wood',-13,12);node('food',10,-9);node('food',13,0);node('stone',-9,15);node('gold',15,13);
 function makeHouse(type,x,z,team='player'){
- const g=new THREE.Group();g.position.set(x,0,z);const wall=team==='player'?mat(0xb9a77f):mat(0x77716b),roof=team==='player'?roofMat:mat(0x42454a);
- if(type==='town'){box(g,0,1.5,0,5,3.0,4,wall);const r=cyl(g,0,3.7,0,0,3.2,2.1,roof,4);r.rotation.y=Math.PI/4;box(g,0,2.8,2.03,1,.9,.08,woodMat);for(let i=-1;i<=1;i++)box(g,i*1.65,2.4,-2.05,.35,1.1,.35,stoneMat)}
- else if(type==='house'||type==='farm'||type==='lumber'||type==='mine'){box(g,0,.85,0,2.8,1.7,2.4,wall);const r=new THREE.Mesh(new THREE.ConeGeometry(2.15,1.45,4),roof);r.position.y=2.4;r.rotation.y=Math.PI/4;r.castShadow=true;g.add(r);box(g,0,.65,1.22,.55,1.2,.08,woodMat);if(type==='farm'){for(let i=0;i<4;i++){const row=box(g,-.9+i*.6,.08,2,.12,.08,1.7,mat(0x4d7134));row.rotation.x=-.08}}}
- else if(type==='barracks'||type==='archery'||type==='stable'){box(g,0,1.1,0,4,2.2,3,wall);const r=new THREE.Mesh(new THREE.ConeGeometry(2.8,1.6,4),roof);r.position.y=3;r.rotation.y=Math.PI/4;r.castShadow=true;g.add(r);box(g,0,.8,1.55,1.1,1.5,.1,woodMat)}
- else if(type==='tower'){cyl(g,0,1.5,0,1.05,1.25,3,wall,8);cyl(g,0,3.1,0,1.35,1.1,.35,roof,8);cyl(g,0,3.55,0,.08,.08,.8,woodMat)}
+ const g=new THREE.Group();g.position.set(x,0,z);
+ const player=team==='player',wall=player?mat(0xc8b995):mat(0x77736d),roof=player?mat(0x8e4630):mat(0x42454a),timber=mat(0x493321),plaster=mat(0xe0d0aa),iron=mat(0x343b3c);
+ const detailBox=(px,py,pz,w,h,d,m)=>box(g,px,py,pz,w,h,d,m);
+ const roofPyramid=(w,h,d,y,m)=>{const r=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.72,h,4),m);r.position.y=y;r.rotation.y=Math.PI/4;r.castShadow=true;g.add(r);return r};
+ if(type==='town'){
+  detailBox(0,1.65,0,5.6,3.3,4.6,wall);detailBox(0,.18,0,5.9,.36,4.9,stoneMat);
+  roofPyramid(3.2,2.25,3,4.35,roof);
+  // timber-framed upper storey and projecting eaves
+  detailBox(0,3.15,0,5.8,.18,4.8,timber);
+  for(let x1 of [-2.45,2.45])for(let z1 of [-2,2])detailBox(x1,2.1,z1,.16,2.7,.16,timber);
+  detailBox(0,1.25,2.34,1.15,2.3,.16,timber);detailBox(0,1.3,2.44,.78,1.8,.08,woodMat);
+  for(let x1 of [-1.8,1.8]){detailBox(x1,2.15,2.35,.72,.95,.12,iron);detailBox(x1,2.15,2.43,.5,.72,.06,mat(0x8b9b91));}
+  // Ottoman crescent banner
+  cyl(g,1.8,5.15,-1.7,.045,.045,2.1,iron,8);const flag=detailBox(2.18,5.55,-1.7,.78,.55,.045,cloth);flag.rotation.z=-.08;
+  const cres=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,6,16,Math.PI*1.65),gold);cres.position.set(2.18,5.55,-1.65);cres.rotation.z=.4;g.add(cres);
+ }else if(type==='house'||type==='farm'||type==='lumber'||type==='mine'){
+  detailBox(0,.88,0,3.15,1.76,2.7,wall);detailBox(0,.16,0,3.35,.32,2.9,stoneMat);
+  roofPyramid(2.25,1.55,2.1,2.48,roof);
+  detailBox(0,.72,1.38,.68,1.22,.12,timber);detailBox(0,.7,1.45,.42,.9,.05,woodMat);
+  for(let sx of [-1,1]){detailBox(sx*1.02,1.15,1.37,.55,.62,.1,timber);detailBox(sx*1.02,1.15,1.44,.39,.45,.05,mat(0x8caaa0));}
+  detailBox(0,1.85,-1.37,3.3,.12,.16,timber);
+  if(type==='farm'){for(let i=0;i<5;i++){const row=detailBox(-1.35+i*.67,.12,2.25,.1,.09,1.7,mat(0x4d7134));row.rotation.x=-.06;}for(let i=0;i<4;i++){const crop=cyl(g,-1.2+i*.8,.45,2.25,.045,.05,.62,mat(0x9aa64d),5);crop.rotation.z=.12;}}
+  if(type==='lumber'){for(let i=0;i<3;i++){const log=cyl(g,-.9+i*.8,.28,-1.75,.16,.16,1.2,woodMat,8);log.rotation.x=Math.PI/2;}detailBox(1.45,.65,-.8,.35,1.3,.35,timber);}
+  if(type==='mine'){for(let i=0;i<3;i++){const ore=new THREE.Mesh(new THREE.DodecahedronGeometry(.22),i===2?gold:stoneMat);ore.position.set(-1+i*.55,.3,-1.8);ore.castShadow=true;g.add(ore);}}
+ }else if(type==='barracks'||type==='archery'||type==='stable'){
+  detailBox(0,1.15,0,4.5,2.3,3.5,wall);detailBox(0,.18,0,4.7,.36,3.7,stoneMat);roofPyramid(3.0,1.8,2.6,3.05,roof);
+  detailBox(0,.9,1.82,1.25,1.75,.14,timber);detailBox(0,.9,1.91,.92,1.45,.06,woodMat);
+  for(let sx of [-1.5,1.5]){detailBox(sx,1.55,1.8,.7,.85,.1,timber);detailBox(sx,1.55,1.87,.5,.62,.05,mat(0x84978d));}
+  for(let sx of [-2.2,2.2])detailBox(sx,1.2,0,.18,2.4,.18,timber);
+  if(type==='stable'){for(let i=0;i<3;i++)detailBox(-1.3+i*1.3,.55,-2.05,.08,1.1,.08,timber);}
+  if(type==='archery'){for(let i=0;i<3;i++){const bow=new THREE.Mesh(new THREE.TorusGeometry(.25,.035,6,14,Math.PI),woodMat);bow.position.set(-1+i,1.05,-2);bow.rotation.y=Math.PI/2;g.add(bow);}}
+  if(type==='barracks'){const bannerPole=cyl(g,1.8,3.8,-1.3,.035,.035,1.8,iron,8);detailBox(2.05,4.15,-1.3,.55,.42,.04,cloth);}
+ }else if(type==='tower'){
+  cyl(g,0,1.65,0,1.2,1.45,3.3,wall,10);cyl(g,0,3.35,0,1.42,1.18,.35,stoneMat,10);cyl(g,0,3.75,0,1.25,1.25,.65,roof,10);
+  for(let i=0;i<8;i++){const angle=i*Math.PI/4;const mer=box(g,Math.cos(angle)*1.22,3.65,Math.sin(angle)*1.22,.28,.7,.28,wall);mer.rotation.y=-angle;}
+  box(g,0,1.25,1.22,.5,1.45,.1,timber);for(let y of [1.9,2.55]){const slit=box(g,0,y,1.18,.13,.48,.12,iron);}
+  cyl(g,0,4.55,0,.045,.045,1.25,iron,8);const pennant=box(g,.35,4.72,0,.65,.38,.04,cloth);pennant.rotation.z=-.1;
+ }
  scene.add(g);const b={type,x,z,team,hp:type==='town'?1600:type==='tower'?550:700,max:type==='town'?1600:type==='tower'?550:700,mesh:g};buildings.push(b);return b
 }
 const town=makeHouse('town',0,0);
-function makeUnit(kind,x,z,team='player'){const g=new THREE.Group();g.position.set(x,0,z);const enemy=team==='enemy',uniform=enemy?mat(0x535b68):kind==='villager'?mat(0x9b865e):kind==='archer'?blue:cloth;
-cyl(g,0,.48,0,.22,.28,.8,uniform,7);const head=new THREE.Mesh(new THREE.SphereGeometry(.19,9,7),skin);head.position.y=1.03;head.castShadow=true;g.add(head);
-if(kind==='cavalry'){const horse=box(g,0,.55,-.25,.95,.7,1.5,mat(0x5d4530));cyl(g,0,1, -.85,.18,.18,.8,mat(0x5d4530));for(let i of [-1,1])for(let j of [-1,1])box(g,i*.3,.2,-.25+j*.45,.12,.55,.12,dark)}
-else if(kind==='archer'){const bow=cyl(g,.28,.85,0,.035,.035,.8,woodMat);bow.rotation.z=Math.PI/2}
-else{box(g,.3,.85,0,.08,.8,.08,gold);box(g,.3,1.25,0,.08,.25,.08,dark)}
-const ring=new THREE.Mesh(new THREE.RingGeometry(.35,.48,24),new THREE.MeshBasicMaterial({color:team==='player'?0x71d2a0:0xe75d4e,side:THREE.DoubleSide,transparent:true,opacity:.8}));ring.rotation.x=-Math.PI/2;ring.position.y=.035;ring.visible=false;g.add(ring);
-scene.add(g);const u={kind,x,z,team,hp:kind==='cavalry'?180:kind==='villager'?65:110,max:kind==='cavalry'?180:kind==='villager'?65:110,speed:kind==='cavalry'?4.4:kind==='villager'?2.8:3.2,mesh:g,ring,order:null,target:null,attackCd:0,work:null};units.push(u);if(team==='enemy')enemies.push(u);return u}
+function makeUnit(kind,x,z,team='player'){
+ const g=new THREE.Group();g.position.set(x,0,z);const enemy=team==='enemy';
+ const tunic=enemy?mat(0x59616d):kind==='villager'?mat(0x9a8056):kind==='archer'?mat(0x315e80):mat(0x8e2924);
+ const leather=mat(0x493326),metal=mat(0x777f82),bright=mat(0xc5a35b),ivory=mat(0xe4d6b7);
+ const limb=(px,py,pz,len,m,rot=0)=>{const q=cyl(g,px,py,pz,.075,.09,len,m,7);q.rotation.z=rot;return q};
+ if(kind==='cavalry'){
+  const horse=mat(enemy?0x4b4c50:0x68472f),mane=mat(0x2d2521);
+  // horse torso, neck, head, muzzle and four articulated-looking legs
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.95,5,9),horse);body.rotation.x=Math.PI/2;body.position.set(0,.95,-.22);body.castShadow=true;g.add(body);
+  const neck=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.55,4,8),horse);neck.position.set(0,1.25,-.82);neck.rotation.x=-.48;neck.castShadow=true;g.add(neck);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.22,9,8),horse);head.position.set(0,1.48,-1.08);head.scale.set(.8,1.25,1);g.add(head);
+  const muzzle=new THREE.Mesh(new THREE.SphereGeometry(.13,8,7),mat(0x332722));muzzle.position.set(0,1.34,-1.25);g.add(muzzle);
+  const maneMesh=new THREE.Mesh(new THREE.ConeGeometry(.18,.65,7),mane);maneMesh.position.set(0,1.58,-.75);maneMesh.rotation.x=-.5;g.add(maneMesh);
+  for(let sx of [-1,1])for(let sz of [-1,1]){const leg=cyl(g,sx*.22,.43,sz*.42,.075,.095,.78,horse,7);leg.position.y=.48;const hoof=box(g,sx*.22,.08,sz*.42,.17,.16,.2,mat(0x292522));}
+  box(g,0,1.28,-.15,.62,.16,.75,leather);box(g,0,1.38,-.15,.55,.08,.62,bright);
+  // mounted rider
+  cyl(g,0,1.82,0,.2,.24,.68,tunic,8);const riderHead=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),skin);riderHead.position.y=2.28;g.add(riderHead);
+  const turban=cyl(g,0,2.43,0,.2,.18,.16,enemy?metal:ivory,9);turban.scale.set(1,1,.95);
+  const sword=cyl(g,.32,1.9,.05,.035,.035,.85,bright,7);sword.rotation.z=-.45;
+ }else{
+  // tunic, layered belt and shoulders
+  cyl(g,0,.57,0,.23,.29,.88,tunic,8);cyl(g,0,.24,0,.25,.25,.13,leather,8);
+  box(g,0,.82,0,.58,.17,.34,tunic);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),skin);head.position.y=1.13;head.castShadow=true;g.add(head);
+  if(kind==='villager'){
+   cyl(g,0,1.29,0,.2,.18,.16,mat(0x80613e),9);box(g,0,1.43,0,.28,.07,.28,mat(0x80613e));
+  }else if(enemy){
+   const helmet=new THREE.Mesh(new THREE.SphereGeometry(.22,10,7,0,Math.PI*2,0,Math.PI/2),metal);helmet.position.y=1.28;g.add(helmet);cyl(g,0,1.25,0,.23,.23,.07,metal,10);
+  }else{
+   // Ottoman turban and small cloth crest
+   cyl(g,0,1.31,0,.22,.2,.19,ivory,10);const wrap=new THREE.Mesh(new THREE.TorusGeometry(.18,.045,6,14),bright);wrap.position.y=1.34;wrap.rotation.x=Math.PI/2;g.add(wrap);
+   if(kind==='infantry'){const crest=box(g,0,1.53,0,.08,.18,.08,cloth);crest.rotation.z=.15;}
+  }
+  // arms and weapon equipment
+  limb(-.34,.72,0,.52,tunic,-.18);limb(.34,.72,0,.52,tunic,.18);
+  if(kind==='archer'){
+   const bow=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,7,18,Math.PI),woodMat);bow.position.set(.43,.92,.05);bow.rotation.z=Math.PI/2;g.add(bow);
+   const string=box(g,.43,.92,.05,.018,.65,.018,ivory);const quiver=box(g,-.2,1.02,-.16,.2,.48,.2,leather);quiver.rotation.x=-.3;
+   for(let i=0;i<3;i++){const arrow=cyl(g,-.22+i*.055,1.28,-.17,.012,.012,.5,woodMat,5);arrow.rotation.x=-.18;}
+  }else if(kind!=='villager'){
+   const spear=cyl(g,.39,1.13,0,.035,.045,1.55,woodMat,7);spear.rotation.z=-.1;
+   const tip=new THREE.Mesh(new THREE.ConeGeometry(.09,.28,6),metal);tip.position.set(.39,1.94,0);tip.rotation.z=Math.PI;g.add(tip);
+   // round shield on left arm
+   cyl(g,-.42,.78,.12,.3,.3,.11,enemy?metal:mat(0x8c2924),12).rotation.x=Math.PI/2;
+   cyl(g,-.42,.78,.19,.075,.075,.035,bright,10).rotation.x=Math.PI/2;
+  }else{
+   box(g,.34,.77,0,.08,.62,.08,woodMat);box(g,.34,1.1,0,.08,.18,.08,bright);
+   box(g,-.34,.72,.12,.34,.34,.12,mat(0x9c895f));
+  }
+  for(let sx of [-1,1]){limb(sx*.13,.16,0,.38,leather,sx*.04);box(g,sx*.13,.035,.02,.17,.09,.28,dark);}
+ }
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.42,.55,24),new THREE.MeshBasicMaterial({color:team==='player'?0x71d2a0:0xe75d4e,side:THREE.DoubleSide,transparent:true,opacity:.8}));ring.rotation.x=-Math.PI/2;ring.position.y=.035;ring.visible=false;g.add(ring);
+ scene.add(g);const u={kind,x,z,team,hp:kind==='cavalry'?180:kind==='villager'?65:110,max:kind==='cavalry'?180:kind==='villager'?65:110,speed:kind==='cavalry'?4.4:kind==='villager'?2.8:3.2,mesh:g,ring,order:null,target:null,attackCd:0,work:null};units.push(u);if(team==='enemy')enemies.push(u);return u
+}
 for(let i=0;i<5;i++)makeUnit('villager',(i-2)*1.5,5+(i%2));
 function enemyBase(){const b=makeHouse('town',34,-31,'enemy');b.hp=b.max=2400;b.mesh.scale.set(1.35,1.35,1.35);b.isEnemyBase=true;return b}const enemyHQ=enemyBase();
 for(let i=0;i<7;i++)makeUnit(i<4?'infantry':'archer',30+(i%4)*1.7,-26+Math.floor(i/4)*2,'enemy');

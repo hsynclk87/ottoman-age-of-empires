@@ -45,11 +45,19 @@ button{border:1px solid #b18b4d;background:linear-gradient(#59482e,#30291e);colo
 </div><div class="actions"><button id="villager">Köylü eğit · 50🌾</button><button id="ageup">Çağ atla · 300🌾 200🪙</button><button id="train">Asker üret</button><button id="attack">Düşmana saldır</button></div></div>
 <div id="selection"><h2 id="selname">Seçim</h2><div class="small" id="seldesc">Bir birim seçin.</div><div class="stat"><span>Can</span><b id="selhp">—</b></div></div>
 <div id="bottom"><button id="selectvill" class="active">Köylüler</button><button id="selectarmy">Ordum</button><button id="selectall">Tümünü seç</button><button id="cancel">İptal</button></div>
-<div id="minimap"><canvas id="mapcanvas" width="150" height="110"></canvas></div><div id="help">Sol tık: Seç · Sağ tık: Hareket/iş<br>WASD / Kenara yaklaş: Kamera · Tekerlek: Zoom<br>Boş alanda bina seçiliyse inşa et</div><div id="toast"></div>
+<div id="minimap"><canvas id="mapcanvas" width="150" height="110"></canvas></div><div id="help">Sol tık: Seç · Sağ tık: Hareket/iş<br>WASD / Kenara yaklaş: Kamera · Tekerlek: Zoom<br>Boş alanda bina seçiliyse inşa et</div><div id="toast"></div><div id="bootError" style="display:none;position:fixed;z-index:20;left:50%;bottom:22px;transform:translateX(-50%);max-width:90vw;padding:12px 16px;background:#351b18;color:#ffe5d9;border:1px solid #d87860;border-radius:8px;font:12px Arial;text-align:center"></div>
 <div id="start"><div class="card"><h1>OSMANLI<br>ÇAĞLARIN HÂKİMİ</h1><p>1299 yılında Anadolu'da küçük bir uç beyliği olarak yola çık. Köyünü kur, kaynaklarını yönet, ordunu yetiştir ve düşman kuvvetlerine karşı beyliğini koru. Tarih senin kararlarınla şekillensin.</p><button id="begin">SEFERE BAŞLA</button><div class="sub">3D GERÇEK ZAMANLI STRATEJİ · TEK OYUNCULU</div></div></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script>
+window.__rtsStartRequested=false;
+window.__rtsBooted=false;
+window.addEventListener('error',e=>{const box=document.getElementById('bootError');if(box){box.style.display='block';box.textContent='Oyun motoru hatası: '+(e.message||'Bilinmeyen JavaScript hatası')}});
+window.addEventListener('unhandledrejection',e=>{const box=document.getElementById('bootError');if(box){box.style.display='block';box.textContent='Oyun başlatılamadı: '+(e.reason?.message||String(e.reason||'Harici dosya yüklenemedi'))}});
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('begin');if(b)b.addEventListener('click',()=>{window.__rtsStartRequested=true;const e=document.getElementById('bootError');if(e){e.style.display='block';e.textContent='Oyun motoru yükleniyor…';setTimeout(()=>{if(!window.__rtsBooted){e.textContent='Oyun motoru yüklenemedi. Tarayıcı konsolundaki ilk kırmızı hatayı kontrol edin.'}},5000)}})});
+</script>
 <script type="module">
-import * as THREE from 'three';
+let THREE;
+try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')}
+catch(primaryError){console.error('Three.js jsDelivr yüklenemedi, alternatif CDN deneniyor.',primaryError);THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js')}
 let natureLoader=null;
 const natureBase='https://cdn.jsdelivr.net/gh/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0@main/addons/kaykit_medieval_hexagon_pack/Assets/gltf/decoration/nature/';
 const natureCache=new Map();
@@ -428,8 +436,10 @@ if(units.filter(u=>u.team==='player').length===0&&!lost){lost=true;$('mission').
 if(selected[0])$('selhp').textContent=Math.ceil(selected[0].hp)+' / '+selected[0].max;
 sync()}
 function minimap(){const c=$('mapcanvas').getContext('2d');c.clearRect(0,0,150,110);c.fillStyle='#455b3b';c.fillRect(0,0,150,110);for(const b of buildings){c.fillStyle=b.team==='enemy'?'#d85c50':'#d6b36b';c.fillRect(75+b.x*1.0,55+b.z*.7,4,4)}for(const u of units){c.fillStyle=u.team==='enemy'?'#ed6257':'#9fe0a8';c.fillRect(75+u.x,55+u.z*.7,2,2)}}
-$('begin').addEventListener('click',()=>{$('start').style.display='none';gameStarted=true;toast('Beyliğin kaderi senin elinde. Köylüleri seç ve kaynak topla.')});
+$('begin').addEventListener('click',()=>{$('start').style.display='none';gameStarted=true;window.__rtsStartRequested=true;const e=$('bootError');if(e)e.style.display='none';toast('Beyliğin kaderi senin elinde. Köylüleri seç ve kaynak topla.')});
 function loop(now){const dt=Math.min(.04,(now-last)/1000);last=now;if(gameStarted)update(dt);minimap();renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+window.__rtsBooted=true;
+if(window.__rtsStartRequested){$('start').style.display='none';gameStarted=true}
 </script>
 </body></html>
